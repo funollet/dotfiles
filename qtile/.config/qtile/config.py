@@ -348,6 +348,7 @@ floating_layout = layout.Floating(
         Match(title="pinentry"),  # GPG key password entry
         Match(wm_class="telegram-desktop"),
         Match(wm_class="Slack"),
+        Match(wm_class="strawberry"),
         Match(wm_class="FreeCAD") & Match(wm_class="FreeCAD"),
         # vicinae: the launcher already floats through has_fixed_size, but the
         # settings window only fixes its width, so match the class instead.
