@@ -412,6 +412,19 @@ def move_to_group_when_started(window):
             window.togroup(destination[app_name])
 
 
+@hook.subscribe.float_change
+def floating_above_tiled():
+    """Keep floating windows above tiled ones, whenever floating toggles."""
+    # float_change passes no window, so sweep the current group.
+    for window in qtile.current_group.windows:
+        window.keep_above(window.floating)
+
+
+@hook.subscribe.client_managed
+def new_floating_above_tiled(window):
+    window.keep_above(window.floating)
+
+
 @hook.subscribe.client_new
 def termdown_style(window):
     """Set custom style for window with WM_NAME=ghostty-termdown."""
