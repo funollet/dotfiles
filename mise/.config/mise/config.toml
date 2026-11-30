@@ -131,7 +131,7 @@ resvg = "latest"                                        # yazi SVG previews
 # variant is skipped.
 "github:f3d-app/f3d" = { version = "latest", asset_pattern = "F3D-*-Linux-x86_64.tar.xz" }
 "github:bjarneo/ku" = "latest"
-gh = "latest"
+gh = "2.97.0"
 "github:ouch-org/ouch" = "latest"
 node = "lts"
 "npm:excalidraw-brute-export-cli" = "latest"
@@ -140,6 +140,7 @@ hunk = "latest"
 "pypi:ubi_reader" = "latest"
 handy = { version = "latest", asset_pattern = "Handy_*_amd64.AppImage", bin = "handy" }
 zellij = "latest"
+lefthook = "2.1.6"
 
 
 [tools."http:keymapp"]
@@ -155,3 +156,6 @@ experimental = true
 
 [settings.npm]
 bun = true
+
+[settings.github]
+credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
