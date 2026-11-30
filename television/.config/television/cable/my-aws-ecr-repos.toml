@@ -1,0 +1,61 @@
+# Personal channel: the `my-` prefix keeps `tv update-channels` from
+# overwriting it with an upstream channel of the same name.
+[metadata]
+name = "my-aws-ecr-repos"
+description = '''List the ECR repositories of the current AWS profile.
+
+Preview shows the 20 most recently pushed tags.
+Press `enter` to browse the images of the selected repository; picking an
+image there outputs its URI, e.g. `docker pull $(tv my-aws-ecr-repos)`.
+'''
+requirements = ["aws", "jq", "tv", "xclip"]
+
+# Entry fields (tab-separated): 0 repository name, 1 repository URI
+# Two sources, cycled with ctrl-s; their `name` is the results panel title.
+[source]
+command = [
+  { name = "Registry order", run = "aws ecr describe-repositories --query 'repositories[].[repositoryName,repositoryUri]' --output text" },
+  # Sorted with `sort`, not JMESPath `sort_by`: with `--output text` the CLI
+  # applies `--query` per result page, so `sort_by` only sorts within a page.
+  { name = "Alphabetical", run = "aws ecr describe-repositories --query 'repositories[].[repositoryName,repositoryUri]' --output text | sort" },
+]
+# Keep the source order while typing, instead of ranking by match quality.
+no_sort = true
+display = "{split:\t:0}"
+output = "{split:\t:1}"
+
+[preview]
+command = '''
+aws ecr describe-images --repository-name '{split:\t:0}' --output json \
+  | jq -r '[.imageDetails[] | . as $i | (.imageTags // ["<untagged>"])[]
+            | [($i.imagePushedAt[:16] | sub("T"; " ")),
+               "\($i.imageSizeInBytes / 1048576 | floor)M", .]]
+           | sort | reverse | .[:20][] | @tsv' \
+  | column -t -s $'\t'
+'''
+
+[ui]
+layout = "portrait"
+preview_panel = { size = 60 }
+
+[keybindings]
+enter = "actions:images"
+# Replaces the global ctrl-y (copy_entry_to_clipboard), which copies the raw
+# entry: name and URI joined by a tab.
+ctrl-y = "actions:copy-uri"
+
+[actions.images]
+description = "Browse the images of the selected repository"
+# my-aws-ecr-images reads the repository from these variables.
+command = "TV_ECR_REPO='{split:\t:0}' TV_ECR_URI='{split:\t:1}' tv my-aws-ecr-images"
+mode = "execute"
+
+[actions.copy-uri]
+description = "Copy the URI of the selected repository to the clipboard"
+command = "printf '%s' '{split:\t:1}' | xclip -selection clipboard"
+mode = "fork"
+
+[actions.uri]
+description = "Output the URI of the selected repository"
+command = "printf '%s\\n' '{split:\t:1}'"
+mode = "execute"

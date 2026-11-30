@@ -1,0 +1,78 @@
+# Personal channel: the `my-` prefix keeps `tv update-channels` from
+# overwriting it with an upstream channel of the same name.
+[metadata]
+name = "my-aws-ecr-images"
+description = '''Image tags of one ECR repository, one line per tag.
+
+Sorted newest first; press `ctrl-s` (cycle_sources) to sort by version.
+Opened from my-aws-ecr-repos, which sets TV_ECR_REPO and TV_ECR_URI.
+Selecting an entry outputs its full image URI.
+'''
+requirements = ["aws", "jq", "xclip"]
+
+# Entry fields (tab-separated):
+#   0 pushed at, 1 size, 2 tag, 3 image URI, 4 digest
+# Untagged images get tag `<untagged>` and a `uri@digest` reference.
+# Two sources, cycled with ctrl-s: newest first, then by version (tag field).
+# Their `name` is shown as the results panel title.
+[source]
+command = [
+  { name = "Newest first", run = '''
+  aws ecr describe-images --repository-name "${TV_ECR_REPO:?open this channel from my-aws-ecr-repos}" --output json \
+    | jq -r --arg uri "$TV_ECR_URI" '
+        .imageDetails | sort_by(.imagePushedAt) | reverse | .[] | . as $i
+        | (.imageTags // [null])[]
+        | [($i.imagePushedAt[:16] | sub("T"; " ")),
+           ("      \($i.imageSizeInBytes / 1048576 | floor)M")[-6:],
+           (. // "<untagged>"),
+           (if . then "\($uri):\(.)" else "\($uri)@\($i.imageDigest)" end),
+           $i.imageDigest]
+        | @tsv'
+  ''' },
+  # Version view: only tags like `1.2`, `v1.2.3`, `v1.2.3-rc.4`; SHA, branch
+  # and untagged entries are left out. Semver-ish order, highest first: numeric
+  # parts compare as numbers and a release sorts above its pre-releases.
+  { name = "Highest version first (version tags only)", run = '''
+  aws ecr describe-images --repository-name "${TV_ECR_REPO:?open this channel from my-aws-ecr-repos}" --output json \
+    | jq -r --arg uri "$TV_ECR_URI" '
+        [.imageDetails[] | . as $i
+         | (.imageTags // [])[]
+         | select(test("^v?[0-9]+[.][0-9]"))
+         | {tag: ., i: $i}]
+        | sort_by(.tag | capture("^v?(?<n>[0-9.]+)(?<r>.*)")
+                  | [(.n | split(".") | map(select(. != "") | tonumber)),
+                     (.r == ""),
+                     (.r | [scan("[0-9]+|[^0-9]+") | tonumber? // .])])
+        | reverse | .[] | .tag as $t | .i
+        | [(.imagePushedAt[:16] | sub("T"; " ")),
+           ("      \(.imageSizeInBytes / 1048576 | floor)M")[-6:],
+           $t, "\($uri):\($t)", .imageDigest]
+        | @tsv'
+  ''' },
+]
+# Size goes before the tag and is right-aligned to 6 chars in jq: templates
+# can't pad, and variable-width tags would misalign anything after them.
+display = "{split:\t:0}  {split:\t:1}  {split:\t:2}"
+output = "{split:\t:3}"
+
+[preview]
+command = "aws ecr describe-images --repository-name \"$TV_ECR_REPO\" --image-ids 'imageDigest={split:\t:4}' --query 'imageDetails[0]' --output json | jq -C"
+
+[ui]
+layout = "portrait"
+preview_panel = { size = 50 }
+
+[keybindings]
+# Replaces the global ctrl-y (copy_entry_to_clipboard), which copies the raw
+# tab-separated entry.
+ctrl-y = "actions:copy-uri"
+
+[actions.copy-uri]
+description = "Copy the URI of the selected image to the clipboard"
+command = "printf '%s' '{split:\t:3}' | xclip -selection clipboard"
+mode = "fork"
+
+[actions.scan]
+description = "Show the scan findings of the selected image"
+command = "aws ecr describe-image-scan-findings --repository-name \"$TV_ECR_REPO\" --image-id 'imageDigest={split:\t:4}' --output json | jq -C '.imageScanFindings' | less -R"
+mode = "execute"
