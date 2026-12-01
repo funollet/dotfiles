@@ -15,6 +15,7 @@ tasks:
       - task: dnf-remove
       - task: dnf-install
       - task: mscorefonts
+      - task: solidcraft
 
   dnf-install:
     desc: Install the dnf_install list from dnf-packages.yml.
@@ -49,6 +50,19 @@ tasks:
       - curl -fsSL -o /tmp/{{.RPM}} {{.URL}}
       - sudo rpm -i --nodigest /tmp/{{.RPM}}
       - rm -f /tmp/{{.RPM}}
+
+  solidcraft:
+    desc: Install or upgrade SolidCraft to its latest GitHub release rpm.
+    vars:
+      # No dnf repo upstream, only release rpms. Tracks GitHub "Latest"
+      # (stable); pre-releases and nightlies are skipped.
+      VERSION:
+        sh: gh release view -R tangency-labs/solidcraft --json tagName -q '.tagName | ltrimstr("v")'
+    # Re-running after a new release upgrades; same version is a no-op.
+    status:
+      - test "$(rpm -q --qf '%{VERSION}' solidcraft)" = "{{.VERSION}}"
+    cmds:
+      - sudo dnf install -y https://github.com/tangency-labs/solidcraft/releases/download/v{{.VERSION}}/solidcraft-{{.VERSION}}-linux-x86_64.rpm
 
   fusuma:
     desc: Install fusuma and its plugins as user gems.

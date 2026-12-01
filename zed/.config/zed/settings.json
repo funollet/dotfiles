@@ -57,4 +57,12 @@
     "todotxt": true,
     "toml": true,
   },
+  "context_servers": {
+    "solidcraft": {
+      "args": [
+        "mcp"
+      ],
+      "command": "/usr/bin/solidcraft-cli"
+    }
+  },
 }
