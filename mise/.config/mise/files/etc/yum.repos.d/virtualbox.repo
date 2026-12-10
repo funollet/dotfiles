@@ -2,6 +2,8 @@
 name=Fedora $releasever - $basearch - VirtualBox
 baseurl=http://download.virtualbox.org/virtualbox/rpm/fedora/$releasever/$basearch
 enabled=1
+# Oracle publishes per-release dirs late; don't fail dnf on 404 after a Fedora upgrade
+skip_if_unavailable=1
 gpgcheck=1
 repo_gpgcheck=0
 gpgkey=https://www.virtualbox.org/download/oracle_vbox_2016.asc
