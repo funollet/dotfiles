@@ -9,6 +9,7 @@ dnf_remove: [
   python3-pika, python3-virtualenvwrapper,
   python3-cookiecutter,
   gnome-abrt, toolbox, redhat-lsb,
+  cursor,
   ]
 
 dnf_install: [
@@ -96,7 +97,7 @@ dnf_install: [
   calibre, inkscape, firefox, mozilla-openh264,
   libreoffice, timeline, youtube-dl, Zim,
   zathura, speedcrunch, homebank, flameshot,
-  ghostty, claude-desktop, cursor,
+  ghostty, claude-desktop,
   # Graphics
   gimp,
   gimp-paint-studio, gimp-help,

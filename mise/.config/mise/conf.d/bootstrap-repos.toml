@@ -21,7 +21,8 @@ run = [
 # https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo
 "/etc/yum.repos.d/brave-browser.repo" = { source = "../files/etc/yum.repos.d/brave-browser.repo" }
 "/etc/yum.repos.d/claude-desktop.repo" = { source = "../files/etc/yum.repos.d/claude-desktop.repo" }
-"/etc/yum.repos.d/cursor.repo" = { source = "../files/etc/yum.repos.d/cursor.repo" }
+# Cursor was dropped: remove its repo from machines that still have it.
+"/etc/yum.repos.d/cursor.repo" = { state = "absent" }
 "/etc/yum.repos.d/google-chrome.repo" = { source = "../files/etc/yum.repos.d/google-chrome.repo" }
 # mise.repo is first written by ./bootstrap.sh from upstream and converged here.
 "/etc/yum.repos.d/mise.repo" = { source = "../files/etc/yum.repos.d/mise.repo" }
