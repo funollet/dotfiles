@@ -124,6 +124,8 @@ dnf_install: [
   gstreamer1-plugins-good, gstreamer1-plugins-ugly, gstreamer1-plugins-bad-free,
   gstreamer-ffmpeg, gstreamer-plugins-ugly,
   gstreamer-plugins-bad,
+  # full-codec libavcodec (HEVC etc.), overrides Fedora's libavcodec-free
+  libavcodec-freeworld,
   #     not found: gstreamer-plugins-good gstreamer-plugins-bad-free
   # require: rpmfusion-non-free
   gstreamer-plugins-bad-nonfree,
