@@ -27,10 +27,11 @@ output = "{split:\t:1}"
 [preview]
 command = '''
 aws ecr describe-images --repository-name '{split:\t:0}' --output json \
-  | jq -r '[.imageDetails[] | . as $i | (.imageTags // ["<untagged>"])[]
+  | jq -r '[.imageDetails | sort_by(.imagePushedAt) | reverse | .[] | . as $i
+            | (.imageTags // ["<untagged>"])[]
             | [($i.imagePushedAt[:16] | sub("T"; " ")),
                "\($i.imageSizeInBytes / 1048576 | floor)M", .]]
-           | sort | reverse | .[:20][] | @tsv' \
+           | .[:20][] | @tsv' \
   | column -t -s $'\t'
 '''
 
