@@ -141,6 +141,7 @@ hunk = "latest"
 handy = { version = "latest", asset_pattern = "Handy_*_amd64.AppImage", bin = "handy" }
 zellij = "latest"
 lefthook = "2.1.6"
+"aqua:walles/moor" = "latest"
 
 
 [tools."http:keymapp"]

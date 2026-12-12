@@ -27,8 +27,6 @@ alias nocomments='egrep -ahv "^[[:space:]]*(#|$)"'
 
 alias fuck='eval $(thefuck $(fc -ln -1))'
 
-alias lessj='jq -C . | less'
-alias lessy='bat -l yaml'
 alias xclip='xclip -selection clipboard'
 
 alias lg='lazygit'
