@@ -1,9 +1,5 @@
 --paging always
-
---theme Coldark-Dark
-# --theme 'Solarized (dark)'
-# --theme DarkNeon
-
+--theme 'Monokai Extended'
 --decorations never
 
 # style with everything but line numbers
