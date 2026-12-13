@@ -142,6 +142,7 @@ handy = { version = "latest", asset_pattern = "Handy_*_amd64.AppImage", bin = "h
 zellij = "latest"
 lefthook = "2.1.6"
 "aqua:walles/moor" = "latest"
+"github:walles/ftop" = "latest"
 
 
 [tools."http:keymapp"]
