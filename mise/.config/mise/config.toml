@@ -143,6 +143,8 @@ zellij = "latest"
 lefthook = "2.1.6"
 "aqua:walles/moor" = "latest"
 "github:walles/ftop" = "latest"
+# Binary is `mdd`.
+"github:qu8n/mddog" = "latest"
 
 
 [tools."http:keymapp"]
